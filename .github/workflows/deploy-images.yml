@@ -13,6 +13,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -23,18 +26,23 @@ jobs:
       - name: Get version
         id: vars
         run: echo "VERSION=$(git describe --tags --abbrev=0)" >> $GITHUB_ENV
-      - name: Build Client Docker image
-        run: |
-          docker build \
-            -t ghcr.io/bluewave-labs/checkmate-client:latest \
-            -f ./docker/dist/client.Dockerfile \
-            --label org.opencontainers.image.source=https://github.com/bluewave-labs/checkmate \
-            --build-arg VITE_APP_VERSION=${{ env.VERSION }} \
-            .
-
-      - name: Push Client Docker image
-        run: |
-          docker push ghcr.io/bluewave-labs/checkmate-client:latest
+      - name: Build and push client multi-arch image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/dist/client.Dockerfile
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: |
+            ghcr.io/bluewave-labs/checkmate-client:latest
+            ghcr.io/bluewave-labs/checkmate-client:${{ github.sha }}
+            ghcr.io/bluewave-labs/checkmate-client:${{ github.run_number }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/bluewave-labs/checkmate
+          build-args: |
+            VITE_APP_VERSION=${{ env.VERSION }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   docker-build-and-push-server:
     needs: docker-build-and-push-client
@@ -43,6 +51,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -50,29 +61,37 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build Server Docker image
-        run: |
-          docker build \
-            -t ghcr.io/bluewave-labs/checkmate-backend:latest \
-            -f ./docker/dist/server.Dockerfile \
-            --label org.opencontainers.image.source=https://github.com/bluewave-labs/checkmate \
-            .
+      - name: Build and push server multi-arch image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/dist/server.Dockerfile
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: |
+            ghcr.io/bluewave-labs/checkmate-backend:latest
+            ghcr.io/bluewave-labs/checkmate-backend:${{ github.sha }}
+            ghcr.io/bluewave-labs/checkmate-backend:${{ github.run_number }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/bluewave-labs/checkmate
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
-      - name: Push Server Docker image
-        run: |
-          docker push ghcr.io/bluewave-labs/checkmate-backend:latest
-
-      - name: Build Mongo Docker image
-        run: |
-          docker build \
-            -t ghcr.io/bluewave-labs/checkmate-mongo:latest \
-            -f ./docker/dist/mongoDB.Dockerfile \
-            --label org.opencontainers.image.source=https://github.com/bluewave-labs/checkmate \
-            .
-
-      - name: Push MongoDB Docker image
-        run: |
-          docker push ghcr.io/bluewave-labs/checkmate-mongo:latest
+      - name: Build and push mongo helper image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/dist/mongoDB.Dockerfile
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: |
+            ghcr.io/bluewave-labs/checkmate-mongo:latest
+            ghcr.io/bluewave-labs/checkmate-mongo:${{ github.sha }}
+            ghcr.io/bluewave-labs/checkmate-mongo:${{ github.run_number }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/bluewave-labs/checkmate
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   docker-build-and-push-server-mono-multiarch:
     runs-on: ubuntu-latest
@@ -105,11 +124,15 @@ jobs:
           no-cache: true
           tags: |
             ghcr.io/bluewave-labs/checkmate-backend-mono-multiarch:latest
+            ghcr.io/bluewave-labs/checkmate-backend-mono-multiarch:${{ github.sha }}
+            ghcr.io/bluewave-labs/checkmate-backend-mono-multiarch:${{ github.run_number }}
           platforms: linux/amd64,linux/arm64
           labels: |
             org.opencontainers.image.source=https://github.com/bluewave-labs/checkmate
           build-args: |
             VITE_APP_VERSION=${{ env.VERSION }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   docker-build-and-push-server-mono:
     runs-on: ubuntu-latest
@@ -130,14 +153,60 @@ jobs:
         id: vars
         run: echo "VERSION=$(git describe --tags --abbrev=0)" >> $GITHUB_ENV
 
-      - name: Build Server Docker image
-        run: |
-          docker build \
-            -t ghcr.io/bluewave-labs/checkmate-backend-mono:latest \
-            -f ./docker/dist-mono/server.Dockerfile \
-            --label org.opencontainers.image.source=https://github.com/bluewave-labs/checkmate \
-            --build-arg VITE_APP_VERSION=${{ env.VERSION }} \
-            .
+      - name: Build and push mono server image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/dist-mono/server.Dockerfile
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: |
+            ghcr.io/bluewave-labs/checkmate-backend-mono:latest
+            ghcr.io/bluewave-labs/checkmate-backend-mono:${{ github.sha }}
+            ghcr.io/bluewave-labs/checkmate-backend-mono:${{ github.run_number }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/bluewave-labs/checkmate
+          build-args: |
+            VITE_APP_VERSION=${{ env.VERSION }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
-      - name: Push Server Docker image
-        run: docker push ghcr.io/bluewave-labs/checkmate-backend-mono:latest
+  trivy-scan:
+    name: Trivy scan published images (non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    needs: [docker-build-and-push-client, docker-build-and-push-server, docker-build-and-push-server-mono]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Scan client image
+        uses: aquasecurity/trivy-action@v2
+        with:
+          image-ref: ghcr.io/bluewave-labs/checkmate-client:latest
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+
+      - name: Scan backend image
+        uses: aquasecurity/trivy-action@v2
+        with:
+          image-ref: ghcr.io/bluewave-labs/checkmate-backend:latest
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+
+      - name: Scan mongo helper image
+        uses: aquasecurity/trivy-action@v2
+        with:
+          image-ref: ghcr.io/bluewave-labs/checkmate-mongo:latest
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: '0'

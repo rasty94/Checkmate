@@ -67,3 +67,18 @@ We have successfully created a GitHub Actions workflow that automatically upload
 - Provides status notifications about the upload process
 
 This automated workflow ensures that your translations are always in sync between your codebase and POEditor, eliminating the need for manual uploads and reducing the risk of translation inconsistencies.
+
+## Container registry (GHCR) publishing
+
+Workflows in this repository push images to GitHub Container Registry (`ghcr.io`). To enable CI to publish images, configure the following:
+
+- For simple cases, the built-in `GITHUB_TOKEN` can be used (no extra secret), but repository or organization permissions must allow `packages: write` for Actions.
+- For more control, create a Personal Access Token (PAT) with the `write:packages` and `delete:packages` scopes and store it as a repository secret named `CR_PAT` or similar, then use that secret in the `docker/login-action` step as `password: ${{ secrets.CR_PAT }}`.
+
+Recommended steps:
+
+1. In the repository Settings → Secrets and variables → Actions add `CR_PAT` (or rely on `GITHUB_TOKEN`).
+2. Ensure `Actions` permissions include `Read and write` for `Repository permissions` or that the token has `packages: write` scope.
+3. The workflows use `docker/build-push-action@v5` which will build multi-arch images and push them to `ghcr.io` when `push: true` is set.
+
+Security note: prefer organization-level tokens with minimum required scopes and rotate PATs periodically.

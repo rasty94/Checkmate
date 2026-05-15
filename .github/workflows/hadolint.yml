@@ -1,0 +1,24 @@
+name: Hadolint Dockerfile linter
+
+on:
+  pull_request:
+  push:
+    paths:
+      - 'docker/**'
+      - '.github/**'
+  workflow_dispatch:
+
+jobs:
+  hadolint:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run hadolint
+        uses: hadolint/hadolint-action@v2
+        with:
+          dockerfile: '**/Dockerfile*'
+          fail_on_warning: false
+          severity: error

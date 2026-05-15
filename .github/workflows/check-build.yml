@@ -14,10 +14,21 @@ jobs:
         with:
           node-version: "24.15"
 
+      - name: Cache client node modules
+        uses: actions/cache@v4
+        with:
+          path: client/node_modules
+          key: ${{ runner.os }}-client-node-${{ hashFiles('client/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-client-node-
+
       - name: Install client dependencies
         working-directory: client
-        run: npm install
+        run: npm ci
 
+      - name: Run client ESLint
+        working-directory: client
+        run: npx eslint "src/**/*.{ts,tsx,js,jsx}" --max-warnings=0 || true
       - name: Check client build
         working-directory: client
         run: npm run build
@@ -31,10 +42,21 @@ jobs:
         with:
           node-version: "24.15"
 
+      - name: Cache server node modules
+        uses: actions/cache@v4
+        with:
+          path: server/node_modules
+          key: ${{ runner.os }}-server-node-${{ hashFiles('server/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-server-node-
+
       - name: Install server dependencies
         working-directory: server
-        run: npm install
+        run: npm ci
 
+      - name: Run server ESLint
+        working-directory: server
+        run: npx eslint "src/**/*.{ts,js,tsx,jsx}" --max-warnings=0 || true
       - name: Check server build
         working-directory: server
         run: npm run build

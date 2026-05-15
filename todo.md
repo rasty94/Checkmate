@@ -36,3 +36,23 @@ Tareas (estado)
 - [x] Actualizar dependencias base — completado (actualización de paquetes base en Dockerfiles de servidor).
 - [ ] Revisiones de linter — pendiente.
 - [x] Registrar acciones en `todo.md` — completado (este fichero).
+
+Propuestas de mejora (priorizadas)
+
+1. CI Caching: añadir cache para `node_modules` y cache para `docker buildx` en workflows (reduce tiempos de CI).
+2. Dockerfile lint: ejecutar `hadolint` en CI y fallar job si hay errores críticos.
+3. ESLint/Prettier en CI: checks en PRs y job opcional de autofix.
+4. Escaneo de imágenes con Trivy: añadir job que escanee imágenes antes o después del push y falle si hay vulnerabilidades HIGH/CRITICAL.
+5. Etiquetado de imágenes: publicar `:latest`, `:version` y `:sha` (short) y crear manifest multi-arch.
+6. Dependabot: habilitar `dependabot.yml` para `npm` y GitHub Actions updates.
+7. Smoke tests en CI: job ligero que levanta contenedores y hace un healthcheck HTTP básico.
+8. Releases automáticas: introducir `semantic-release` o `release-drafter` para changelogs y tags.
+9. Optimizar Dockerfiles: usar usuario no-root, minimizar capas, remover dependencias de build en runtime.
+10. Governance: añadir `CODEOWNERS`, recomendaciones de branch protection y checklist de PR.
+11. Documentación: pasos para crear PAT para GHCR y permisos (añadido en `.github/workflows/README.md`).
+12. Auditoría de dependencias: `npm audit` + plan de upgrades/pins.
+
+Prioridad sugerida para implementación:
+- Corto plazo: 1,2,4 (cache, hadolint, trivy)
+- Medio plazo: 3,5,6,7 (lint CI, tagging, dependabot, smoke tests)
+- Largo plazo: 8,9,10,12 (releases, optimizaciones, governance, audit)
