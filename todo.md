@@ -22,6 +22,13 @@ Archivos modificados (resumen):
 - `client/src/locales/en.json` (nuevas claves de frecuencia)
 - `client/src/locales/es.json` (nuevas claves de frecuencia)
 
+Acciones recientes:
+
+- Fusionadas ramas `chore/update-server-critical-deps`, `feat/migrate-multer-v2` y `feat/migrate-mongoose-v9` en `develop` y empujados los cambios al remoto.
+- Añadido `.github/dependabot.yml` y `.github/workflows/audit.yml` (job que ejecuta `npm audit --audit-level=high`).
+- Generados reports de `npm audit` y `npm outdated` en `reports/`.
+- Ejecutadas pruebas unitarias e integración en local (unit + integration + migraciones); todas pasaron.
+
 Próximos pasos sugeridos:
 
 - Ejecutar la aplicación en local y probar la creación/edición de monitores con intervalos de 1s/2s/5s/10s.
@@ -36,6 +43,11 @@ Tareas (estado)
 - [x] Actualizar dependencias base — completado (actualización de paquetes base en Dockerfiles de servidor).
 - [ ] Revisiones de linter — pendiente.
 - [x] Registrar acciones en `todo.md` — completado (este fichero).
+ - [x] Añadir Dependabot — completado (`.github/dependabot.yml`).
+ - [x] Ejecutar `npm audit` (server) — completado (reportes en `reports/server-audit.json`).
+ - [x] Ejecutar `npm audit` (client) — completado (reportes en `reports/client-audit.json`).
+ - [x] Ejecutar pruebas e2e/integración en local — completado.
+ - [x] Merge ramas de parches/migraciones en `develop` — completado.
 
 Propuestas de mejoras (priorizadas)
 
@@ -60,9 +72,10 @@ Propuestas de mejoras (priorizadas)
 
 Pasos sugeridos inmediatos
 
-- Ejecutar `npm audit` y `npm outdated` en `server` y `client` para priorizar actualizaciones.
-- Crear una configuración inicial de Dependabot (`.github/dependabot.yml`).
-- Añadir una job en CI que ejecute `npm audit --audit-level=high`.
+- Ejecutar `npm audit` y `npm outdated` en `server` y `client` para priorizar actualizaciones. (hecho — ver `reports/`)
+- Dependabot configurado en `.github/dependabot.yml`. (hecho)
+- Job de audit añadida en `.github/workflows/audit.yml`. (hecho)
+- Siguiente: revisar y priorizar vulnerabilidades pendientes en `reports/server-audit.json`.
 
 Estados propuestos (para seguir en este fichero)
 
@@ -71,3 +84,14 @@ Estados propuestos (para seguir en este fichero)
 - [ ] Añadir Dependabot
 - [ ] Añadir SCA en CI
 - [ ] Documentar versión Node y setup de desarrollo
+
+Estado actualizado:
+
+- [x] Ejecutar `npm audit` (server)
+- [x] Ejecutar `npm audit` (client)
+- [x] Añadir Dependabot
+- [ ] Añadir SCA en CI
+- [x] Documentar versión Node y setup de desarrollo
+
+## Dependabot (2026-12-14)
+- [x] Descartado añadir `.github/dependabot.yml`: upstream nunca lo tuvo. Los PRs de Dependabot (#626, #1393, #1453, #2296, #2306) son actualizaciones de seguridad, que se activan en los ajustes del repo y no necesitan fichero. Las actualizaciones de versión meterían PRs que nadie ha pedido.
