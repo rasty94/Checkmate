@@ -15,7 +15,7 @@ const config: Config = {
 		"^(\\.{1,2}/.*)\\.js$": "$1",
 	},
 	testMatch: ["<rootDir>/test/**/*.test.ts"],
-	setupFilesAfterEnv: [],
+	setupFilesAfterEnv: ["<rootDir>/test/setupMongoose.ts"],
 	collectCoverageFrom: ["src/**/*.ts"],
 	coveragePathIgnorePatterns: ["/node_modules/", "/test/"],
 	clearMocks: true,

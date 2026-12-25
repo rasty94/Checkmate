@@ -2,7 +2,7 @@ import { NotificationModel } from "../../domain/notifications/notification.model
 import { WebhookUrlChannels } from "../../domain/notifications/notification.type.js";
 import type { ILogger } from "@/utils/logger/logger.js";
 
-const HAS_ADDRESS = { $type: "string" };
+const HAS_ADDRESS = { $type: "string" as const };
 
 export async function splitNotificationAddress(logger: ILogger): Promise<void> {
 	const SERVICE_NAME = "Migration:SplitNotificationAddress";

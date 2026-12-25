@@ -183,7 +183,7 @@ class MongoJobsRepository extends MongoRepository implements IJobsRepository {
 	};
 
 	upsertEvaluate = async (monitorId: string, pending: PendingCheck[], now: number) => {
-		const filter = { type: "evaluate", refId: monitorId };
+		const filter = { type: "evaluate" as const, refId: monitorId };
 		const update = {
 			$setOnInsert: {
 				_id: jobId("evaluate", monitorId),

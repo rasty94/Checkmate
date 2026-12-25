@@ -12,10 +12,11 @@ import {
 	type MonitorStatus,
 	type MonitorsSummary,
 	type MonitorStatusSummary,
+	type MonitorType,
 	type MonitorTypeCount,
 	type MonitorGroupSummary,
 } from "@/domain/monitors/monitor.type.js";
-import type { FilterQuery, PipelineStage } from "mongoose";
+import type { QueryFilter, PipelineStage } from "mongoose";
 import { MongoBulkWriteError } from "mongodb";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { escapeRegex } from "@/utils/escapeRegex.js";
@@ -135,10 +136,10 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		}));
 	};
 
-	private queryBuilder = (config: TeamQueryConfig, teamId: string): FilterQuery<MonitorDocument> => {
+	private queryBuilder = (config: TeamQueryConfig, teamId: string): QueryFilter<MonitorDocument> => {
 		const { filter, field = "createdAt", type, tags, group } = config ?? {};
 
-		const query: FilterQuery<MonitorDocument> = { teamId: this.toObjectId(teamId) };
+		const query: QueryFilter<MonitorDocument> = { teamId: this.toObjectId(teamId) };
 
 		if (type !== undefined) {
 			query.type = Array.isArray(type) ? { $in: type } : type;
@@ -169,10 +170,10 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 					query.isActive = filter === "true";
 					break;
 				case "status":
-					query.status = filter;
+					query.status = filter as MonitorStatus;
 					break;
 				case "type":
-					query.type = filter;
+					query.type = filter as MonitorType;
 					break;
 				default:
 					break;
@@ -248,7 +249,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			return [];
 		}
 
-		const match: FilterQuery<MonitorDocument> = { _id: { $in: this.toObjectIds(monitorIds) } };
+		const match: QueryFilter<MonitorDocument> = { _id: { $in: this.toObjectIds(monitorIds) } };
 		if (options && "teamId" in options) {
 			if (!options.teamId) return [];
 			match.teamId = this.toObjectId(options.teamId);
@@ -356,7 +357,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 				service: SERVICE_NAME,
 			});
 		}
-		return this.toEntity(updatedMonitor);
+		return this.toEntity(updatedMonitor as unknown as MonitorDocument); // recentChecks is projected out
 	};
 
 	togglePauseById = async (monitorId: string, teamId: string) => {

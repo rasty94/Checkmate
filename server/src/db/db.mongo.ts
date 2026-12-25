@@ -26,6 +26,7 @@ class MongoDB implements IDb<Mongoose> {
 	connect = async () => {
 		try {
 			const connectionString = this.envSettings.dbConnectionString || "mongodb://localhost:27017/uptime_db";
+			mongoose.set("updatePipeline", true); // Mongoose 9 rejects pipeline updates by default
 			this.db = await mongoose.connect(connectionString);
 			// If there are no AppSettings, create one // TODO why is this here?
 			await AppSettings.findOneAndUpdate(
