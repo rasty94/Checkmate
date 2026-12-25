@@ -35,7 +35,7 @@ const baseSchema = z.object({
 	interval: z
 		.number()
 		.int("Interval must be a whole number of milliseconds")
-		.min(MIN_MONITOR_INTERVAL_MS, "Interval must be at least 10 seconds")
+		.min(MIN_MONITOR_INTERVAL_MS, "Interval must be at least 1 second")
 		.register(monitorStepRegistry, { step: 1 }),
 	notifications: z.array(z.string()).register(monitorStepRegistry, { step: 1 }),
 	tags: z.array(z.string()).register(monitorStepRegistry, { step: 1 }),

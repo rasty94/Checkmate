@@ -70,7 +70,7 @@ export const getMonitorTypeLabel = (
 	const monitorLabel = monitorTypeLabelKey[type];
 	return monitorLabel ? t(`pages.common.monitors.monitorTypes.${monitorLabel}`) : type;
 };
-export const MIN_MONITOR_INTERVAL_MS = 10000;
+export const MIN_MONITOR_INTERVAL_MS = 1000;
 
 export const MONITOR_HEADERS_MAX = 20;
 export const MONITOR_HEADER_NAME_MAX_LENGTH = 256;
@@ -89,6 +89,10 @@ export const ForbiddenMonitorHeaderNames = [
 export type ForbiddenMonitorHeaderName = (typeof ForbiddenMonitorHeaderNames)[number];
 
 export const MonitorIntervalOptions = [
+	{ value: 1000, labelKey: "oneSecond" },
+	{ value: 2000, labelKey: "twoSeconds" },
+	{ value: 5000, labelKey: "fiveSeconds" },
+	{ value: 10000, labelKey: "tenSeconds" },
 	{ value: 15000, labelKey: "fifteenSeconds" },
 	{ value: 30000, labelKey: "thirtySeconds" },
 	{ value: 60000, labelKey: "oneMinute" },

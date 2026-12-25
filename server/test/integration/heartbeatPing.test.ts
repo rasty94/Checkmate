@@ -394,7 +394,7 @@ describe("heartbeat ping endpoint", () => {
 			}
 		});
 
-		it.each([["create=yes"], ["create=true&interval=5000"]])("rejects %s with a 400", async (query) => {
+		it.each([["create=yes"], ["create=true&interval=500"]])("rejects %s with a 400", async (query) => {
 			const { base, teamId, close } = await setup();
 			try {
 				const response = await fetch(`${base}/${KEY}/backup?${query}`);

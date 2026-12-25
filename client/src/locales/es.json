@@ -859,6 +859,10 @@
 							"value": {
 								"fifteenMinutes": "15 minutos",
 								"fifteenSeconds": "15 segundos",
+								"fiveSeconds": "5 segundos",
+								"oneSecond": "1 segundo",
+								"tenSeconds": "10 segundos",
+								"twoSeconds": "2 segundos",
 								"fiveMinutes": "5 minutos",
 								"fourMinutes": "4 minutos",
 								"oneMinute": "1 minuto",

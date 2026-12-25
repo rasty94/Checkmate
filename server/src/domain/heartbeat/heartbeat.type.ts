@@ -13,5 +13,5 @@ export const HEARTBEAT_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/; // lowercase
 export const HEARTBEAT_SLUG_MAX_LENGTH = 64;
 
 export const HEARTBEAT_DEFAULT_INTERVAL_MS = MS_PER_DAY;
-export const HEARTBEAT_MIN_INTERVAL_MS = 10_000; // matches client MIN_MONITOR_INTERVAL_MS
+export const HEARTBEAT_MIN_INTERVAL_MS = 1_000; // matches client MIN_MONITOR_INTERVAL_MS
 export const HEARTBEAT_MAX_INTERVAL_MS = 31 * MS_PER_DAY;
